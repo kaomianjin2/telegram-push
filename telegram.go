@@ -25,12 +25,6 @@ func (b *Bot) SendText(content string) (tgbotapi.Message, error) {
 	return b.botAPI.Send(msg)
 }
 
-// SendEmoji 发送表情
-func (b *Bot) SendEmoji(content string) (tgbotapi.Message, error) {
-	emoji := tgbotapi.NewDiceWithEmoji(b.chatID, content)
-	return b.botAPI.Send(emoji)
-}
-
 // SendImage 发送图片
 func (b *Bot) SendImage(content []byte, name string) (tgbotapi.Message, error) {
 	photo := tgbotapi.NewPhoto(b.chatID, tgbotapi.FileBytes{
