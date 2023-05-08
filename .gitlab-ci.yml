@@ -1,0 +1,69 @@
+stages:
+  - lint
+  - sonarqube
+  - build
+  - deploy
+variables:
+  PROJECT_NAME: $CI_PROJECT_NAME
+  BRANCH_NAME: $CI_COMMIT_REF_NAME
+  CI_PIPELINE_ID: $CI_PIPELINE_ID
+
+code-lint:
+  stage: lint
+  only:
+    - pushes
+  tags:
+    - sonarqube-runner
+  script:
+    - wget http://192.168.2.253:666/yuwei/gitlab/golangci.yml
+    - golangci-lint run -c ./golangci.yml --timeout=10m
+
+sonarqube:
+  stage: sonarqube
+  only:
+    refs:
+      - tags
+      - dev
+      - test
+  tags:
+    - sonarqube-runner
+  script:
+    - wget http://192.168.2.253:666/yuwei/gitlab/golangci.yml
+    - golangci-lint run -c ./golangci.yml --out-format checkstyle --timeout=10m  ./... > report.xml
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.go.golangci-lint.reportPaths=report.xml -Dsonar.host.url=http://192.168.2.178:9000 -Dsonar.login=admin -Dsonar.password=admin1
+
+build_image:
+  stage: build
+  only:
+    refs:
+      - tags
+      - dev
+      - test
+  tags:
+    - sonarqube-runner
+  script:
+    - git clone http://gitlab.test.com/video-platform/web-platform-admin.git
+    - cd web-platform-admin
+    - git checkout $BRANCH_NAME
+    - pnpm install
+    - pnpm build-prod
+    - cp -r dist ../static
+    - cd ..
+    - docker build --build-arg PROJECT_NAME=$PROJECT_NAME --build-arg BRANCH_NAME=$BRANCH_NAME -t harbor.centos234.com/$BRANCH_NAME/$PROJECT_NAME:$CI_PIPELINE_ID .
+    - docker push harbor.centos234.com/$BRANCH_NAME/$PROJECT_NAME:$CI_PIPELINE_ID
+    - docker build --build-arg PROJECT_NAME=$PROJECT_NAME --build-arg BRANCH_NAME=$BRANCH_NAME -t harbor.centos234.com/$BRANCH_NAME/$PROJECT_NAME:latest .
+    - docker push harbor.centos234.com/$BRANCH_NAME/$PROJECT_NAME:latest
+
+
+deploy_k8s:
+  stage: deploy
+  only:
+    refs:
+      - dev
+      - test
+  tags:
+    - deploy-runner
+  script:
+    - kubectl set image deployment/$PROJECT_NAME $PROJECT_NAME=harbor.centos234.com/$BRANCH_NAME/$PROJECT_NAME:$CI_PIPELINE_ID -n $BRANCH_NAME
+
+

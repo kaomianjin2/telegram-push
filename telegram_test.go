@@ -12,11 +12,17 @@ func TestPush(t *testing.T) {
 		return
 	}
 
-	bot.SendText("👍")
+	err = bot.SendText("👍")
+	if err != nil {
+		return
+	}
 	f, err := ioutil.ReadFile("./pic.jpg")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
-	bot.SendImage(f, "pic.jpg")
+	err = bot.SendImage(f)
+	if err != nil {
+		return
+	}
 }
