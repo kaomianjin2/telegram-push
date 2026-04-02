@@ -1,5 +1,5 @@
-module gitlab.test.com/common/telegram-push
+module gitlab.test.com/common/telegram-push/tree/ui-feat
 
-go 1.18
+go 1.21
 
 require github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1
