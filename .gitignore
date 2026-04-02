@@ -38,3 +38,8 @@ bin/
 .idea/
 *.swp
 .logs/
+
+# Frontend
+.env
+node_modules/
+dist/
