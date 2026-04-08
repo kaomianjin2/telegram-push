@@ -43,3 +43,11 @@ bin/
 .env
 node_modules/
 dist/
+
+# Local runtime artifacts
+.playwright-mcp/
+*.db
+tg-push-server
+tg-push-server-new
+tg-server-latest
+tg-test

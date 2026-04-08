@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Image, Video, Music, FileText, X, CheckCircle2 } from 'lucide-react'
+import { Image, Video, Music, FileText, X, CheckCircle2, Search, Sparkles, Monitor } from 'lucide-react'
+import MusicSearch from './components/MusicSearch'
+import AIGenerator from './components/AIGenerator'
+import VideoManager from './components/VideoManager'
 
-type MediaType = 'image' | 'video' | 'audio' | 'text'
+type MediaType = 'image' | 'video' | 'audio' | 'text' | 'music' | 'ai' | 'video-manager'
 
 interface UploadedFile {
   file: File
@@ -13,6 +16,20 @@ function App() {
   const [files, setFiles] = useState<UploadedFile[]>([])
   const [caption, setCaption] = useState('')
   const [uploading, setUploading] = useState(false)
+
+  // 渲染当前标签页内容
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'music':
+        return <MusicSearch />
+      case 'ai':
+        return <AIGenerator />
+      case 'video-manager':
+        return <VideoManager />
+      default:
+        return null
+    }
+  }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
@@ -108,6 +125,9 @@ function App() {
     { id: 'video', label: '视频', icon: Video },
     { id: 'audio', label: '音乐', icon: Music },
     { id: 'text', label: '文本', icon: FileText },
+    { id: 'music', label: '音乐搜索', icon: Search },
+    { id: 'ai', label: 'AI 绘图', icon: Sparkles },
+    { id: 'video-manager', label: '视频管理', icon: Monitor },
   ]
 
   const uploadHint = {
@@ -142,12 +162,12 @@ function App() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-neutral-800 mb-8">
+        <div className="flex gap-2 border-b border-neutral-800 mb-8 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as MediaType)}
-              className={`px-4 py-2 text-sm transition-colors relative ${
+              className={`px-4 py-2 text-sm transition-colors relative whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'text-white'
                   : 'text-neutral-500 hover:text-neutral-400'
@@ -160,6 +180,12 @@ function App() {
             </button>
           ))}
         </div>
+
+        {/* 新功能标签页内容 */}
+        {activeTab === 'music' || activeTab === 'ai' || activeTab === 'video-manager' ? (
+          renderTabContent()
+        ) : (
+          <>
 
         {/* Main Card */}
         <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 mb-4">
@@ -249,6 +275,8 @@ function App() {
         >
           {uploading ? '推送中...' : '推送至 Telegram'}
         </button>
+          </>
+        )}
 
         {/* Footer */}
         <div className="text-center py-4 text-xs text-neutral-600">

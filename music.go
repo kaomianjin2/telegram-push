@@ -1,10 +1,7 @@
-package telegram_push
+package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
 	"time"
 )
